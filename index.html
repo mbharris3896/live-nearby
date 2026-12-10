@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Nearby — live music, a short walk away</title>
+<meta name="description" content="See live music playing right now in Old Town Alexandria and Cape May. Bands and venues post their own shows on a live map.">
+<meta property="og:title" content="Live Nearby — live music, a short walk away">
+<meta property="og:description" content="Find live music playing near you tonight. Bands and venues post their own shows.">
+<meta name="theme-color" content="#15131C">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/vendor/leaflet.css">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+header{padding:12px 0 14px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(28px,4vw,40px);text-wrap:balance}
+header p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.cities{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px}
+.cities .chip{height:44px;font-size:15px}
+.mapbox{position:relative;border-block:1px solid var(--line);margin-top:14px}
+#map{height:clamp(360px,52vh,560px);width:100%}
+.nearme{position:absolute;right:12px;bottom:24px;z-index:500;height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.maphint{max-width:1240px;margin:0 auto;padding:6px max(4vw,16px);font-size:13px;color:var(--mute)}
+.list{padding-block:22px 40px}
+.listhead{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.listhead h2{font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.show{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:76px 1fr;gap:12px}
+.when{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;font-size:18px;line-height:1.15;white-space:nowrap}
+.when small{display:block;font:600 11px Inter,sans-serif;color:var(--mute);letter-spacing:.02em}
+.show.live .when small{color:var(--ambInk)}
+.band{font-weight:600;font-size:17px}
+.meta{font-size:14px;color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:2px 8px;white-space:nowrap}
+.tag.livetag{background:var(--amb);border-color:var(--amb);color:#15131C;font-weight:600}
+.cardlinks{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:14px}
+.cardlinks a,.cardlinks button{border:0;background:none;padding:6px 0;color:var(--ambInk);font-weight:600;text-decoration:none;font-size:14px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="./" aria-label="Live Nearby home">
+      <img src="assets/logo.svg" alt="" width="30" height="38">
+      <span class="bname">Live Nearby</span><span class="btag">live music, a short walk away</span>
+    </a>
+    <div class="acct" id="acct"></div>
+  </div>
+  <div id="demoBanner" class="banner demo hidden">Demo mode: showing sample shows. Connect the database in <code>assets/config.js</code> to go live.</div>
+  <div class="cities" role="group" aria-label="Town" id="cities"></div>
+  <header>
+    <div>
+      <h1 id="h1">Live music nearby, right now</h1>
+      <p>Bands and venues post their own shows. Tap a pin to see who's playing.</p>
+    </div>
+    <button class="cta" id="openPost">+ Post a show</button>
+  </header>
+  <div class="bar" role="group" aria-label="Filters">
+    <button class="chip" data-when="now" aria-pressed="false">Playing now</button>
+    <button class="chip" data-when="tonight" aria-pressed="true">Tonight</button>
+    <button class="chip" data-when="week" aria-pressed="false">Next 7 days</button>
+    <span class="sep" aria-hidden="true"></span>
+    <span id="genres" style="display:contents"></span>
+  </div>
+</div>
+
+<div class="mapbox">
+  <div id="map" role="region" aria-label="Map of venues"></div>
+  <button class="nearme" id="nearMe">◎ Near me</button>
+</div>
+<div class="maphint" id="maphint">Amber pins have music on; glowing pins are live now.</div>
+
+<main class="wrap list">
+  <div class="listhead"><h2 id="listTitle">Tonight</h2><span id="venueFilter"></span></div>
+  <div class="grid" id="shows"><div class="empty">Loading shows…</div></div>
+  <p class="meta" id="status" role="status"></p>
+</main>
+
+<footer><div class="wrap">
+  <span>© Live Nearby · Know a venue we're missing? <button class="link" id="suggestLink" style="padding:0;min-height:0">Suggest a venue</button></span>
+  <span>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</span>
+</div></footer>
+
+<!-- Sign-in sheet -->
+<div class="sheet" id="signin" role="dialog" aria-modal="true" aria-labelledby="siTitle">
+  <form class="panel" id="siForm" novalidate>
+    <h2 id="siTitle">Sign in to post</h2>
+    <p class="sub">Bands and venues sign in with email. We'll send you a link — no password needed.</p>
+    <div class="f"><label for="siEmail">Email</label><input id="siEmail" type="email" autocomplete="email" required></div>
+    <p class="err" id="siErr" role="alert"></p>
+    <p class="okmsg hidden" id="siOk">Check your inbox for a sign-in link from Live Nearby. You can close this window.</p>
+    <div class="actions"><button type="button" class="ghost" data-close>Cancel</button><button class="cta" style="flex:1" type="submit" id="siBtn">Email me a link</button></div>
+  </form>
+</div>
+
+<!-- Post a show sheet -->
+<div class="sheet" id="post" role="dialog" aria-modal="true" aria-labelledby="postTitle">
+  <form class="panel" id="form" novalidate>
+    <h2 id="postTitle">Post a show</h2>
+    <p class="sub" id="postSub"></p>
+    <div class="f"><span class="lbl">I'm posting as</span>
+      <div class="seg" role="group" aria-label="Posting as">
+        <button type="button" class="chip" data-by="band" aria-pressed="true">The band</button>
+        <button type="button" class="chip" data-by="venue" aria-pressed="false">The venue</button>
+      </div>
+    </div>
+    <div class="f"><label for="fBand">Band or artist name</label><input id="fBand" maxlength="80" autocomplete="off" placeholder="e.g. The Shannon Strays"></div>
+    <div class="f"><label for="fVenue">Venue</label><select id="fVenue"></select>
+      <span class="meta">Not listed? <button type="button" class="link" id="suggestFromPost" style="padding:0;min-height:0">Suggest a venue</button></span></div>
+    <div class="f"><label for="fDate">Date</label><input id="fDate" type="date"></div>
+    <div class="row2">
+      <div class="f"><label for="fStart">Starts</label><input id="fStart" type="time" value="20:00"></div>
+      <div class="f"><label for="fEnd">Ends</label><input id="fEnd" type="time" value="23:00"></div>
+    </div>
+    <div class="row2">
+      <div class="f"><label for="fGenre">Genre</label><select id="fGenre"></select></div>
+      <div class="f"><label for="fCover">Cover charge</label><input id="fCover" maxlength="20" value="Free"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="fWeekly"> Repeats every week on this day</label>
+    <p class="err" id="err" role="alert"></p>
+    <div class="actions"><button type="button" class="ghost" data-close>Cancel</button><button class="cta" style="flex:1" type="submit" id="postBtn">Put it on the map</button></div>
+  </form>
+</div>
+
+<!-- Suggest a venue sheet -->
+<div class="sheet" id="suggest" role="dialog" aria-modal="true" aria-labelledby="sgTitle">
+  <form class="panel" id="sgForm" novalidate>
+    <h2 id="sgTitle">Suggest a venue</h2>
+    <p class="sub">We'll check it and add it to the map, usually within a day.</p>
+    <div class="f"><label for="sgName">Venue name</label><input id="sgName" maxlength="80"></div>
+    <div class="f"><label for="sgAddr">Street address</label><input id="sgAddr" maxlength="120" placeholder="e.g. 600 King St"></div>
+    <div class="f"><label for="sgCity">Town</label><select id="sgCity"></select></div>
+    <p class="err" id="sgErr" role="alert"></p>
+    <p class="okmsg hidden" id="sgOk">Thanks! We'll add it after a quick check.</p>
+    <div class="actions"><button type="button" class="ghost" data-close>Close</button><button class="cta" style="flex:1" type="submit" id="sgBtn">Send suggestion</button></div>
+  </form>
+</div>
+
+<script src="assets/config.js"></script>
+<script src="assets/vendor/leaflet.js"></script>
+<script src="assets/vendor/supabase.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

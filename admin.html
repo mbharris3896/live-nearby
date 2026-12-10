@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — Live Nearby</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/vendor/leaflet.css">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+h1{font-size:32px;margin:18px 0 4px}
+.intro{color:var(--mute);margin:0 0 18px}
+section{margin:26px 0}
+section h2{font-size:22px;margin-bottom:10px}
+.tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tbl th,.tbl td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+.tbl th{color:var(--mute);font-weight:500}
+.tbl tr:last-child td{border-bottom:0}
+.tbl button{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);margin:2px 4px 2px 0;font-size:14px}
+.tbl button.danger{color:var(--err)}
+.tbl button.go{background:var(--amb);border-color:var(--amb);color:#15131C;font-weight:600}
+.scroll{overflow-x:auto}
+#amap{height:420px;border:1px solid var(--line);border-radius:14px}
+.mapbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.pending{color:var(--ambInk);font-weight:600}
+.gate{padding:60px 0;text-align:center;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="30" height="38"><span class="bname">Live Nearby</span><span class="btag">admin</span></a>
+    <div class="acct" id="acct"></div>
+  </div>
+  <div id="demoBanner" class="banner demo hidden">Demo mode: changes here are not saved anywhere.</div>
+
+  <div id="gate" class="gate">Checking your access…</div>
+
+  <div id="admin" class="hidden">
+    <h1>Admin</h1>
+    <p class="intro">Approve suggested venues, fix pin positions, and remove posts that shouldn't be there.</p>
+
+    <section>
+      <h2>Venues waiting for approval</h2>
+      <div class="scroll"><table class="tbl" id="pendingTbl"></table></div>
+    </section>
+
+    <section>
+      <h2>Fix a pin or add a venue</h2>
+      <div class="mapbar">
+        <label class="lbl" for="aCity">Town</label>
+        <select id="aCity" class="chip"></select>
+        <span id="moveMsg" class="meta">Pick a venue below and press “Move pin”, then drag the pin to the right spot.</span>
+      </div>
+      <div id="amap"></div>
+      <div class="mapbar">
+        <button class="cta hidden" id="savePin">Save new position</button>
+        <button class="ghost hidden" id="cancelPin">Cancel</button>
+      </div>
+      <div class="scroll"><table class="tbl" id="venueTbl"></table></div>
+      <form id="addForm" class="row2" style="margin-top:14px;align-items:end" novalidate>
+        <div class="f" style="margin:0"><label for="addName">New venue name</label><input id="addName" maxlength="80"></div>
+        <div class="f" style="margin:0"><label for="addAddr">Address</label><input id="addAddr" maxlength="120"></div>
+        <button class="cta" type="submit">Add venue (then move its pin)</button>
+        <p class="err" id="addErr"></p>
+      </form>
+    </section>
+
+    <section>
+      <h2>Upcoming shows</h2>
+      <div class="scroll"><table class="tbl" id="showTbl"></table></div>
+    </section>
+  </div>
+</div>
+
+<script src="assets/config.js"></script>
+<script src="assets/vendor/leaflet.js"></script>
+<script src="assets/vendor/supabase.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>

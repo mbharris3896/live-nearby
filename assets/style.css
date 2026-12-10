@@ -1,0 +1,72 @@
+/* Live Nearby — shared styles
+   Night-out guide: plum night ground, amber "live" light; Space Grotesk headings, Inter text. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#F6F2EA,#15131C);--card:light-dark(#FFFFFF,#211E2B);--ink:light-dark(#1E1A26,#F4F1EA);
+  --mute:light-dark(#5E5868,#A9A3B5);--line:light-dark(#E2DCD0,#2E2A38);--amb:#F5B83D;--ambInk:light-dark(#8A5A00,#F5B83D);
+  --err:light-dark(#B42318,#FF8A7A);--ok:light-dark(#067647,#6CE9A6)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;margin:0;line-height:1.1}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--ambInk)}
+:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:16px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.bname{font:700 22px "Space Grotesk",Inter,sans-serif}
+.btag{color:var(--mute);font-size:14px}
+@media(max-width:560px){.btag{display:none}}
+.acct{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.link{border:0;background:none;color:var(--ambInk);font-weight:600;padding:10px 4px;min-height:44px}
+
+/* buttons, chips */
+.cta{height:48px;padding:0 20px;border-radius:14px;border:0;background:var(--amb);color:#15131C;font-weight:600;font-size:16px}
+.cta[disabled]{opacity:.6;cursor:wait}
+.ghost{height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.chip{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--amb);border-color:var(--amb);color:#15131C}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+.sep{width:1px;background:var(--line);margin:4px}
+
+/* banners */
+.banner{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-size:14px;margin-top:12px}
+.banner.demo{border-color:var(--amb)}
+
+/* sheets (dialogs) */
+.sheet{position:fixed;inset:0;background:rgba(10,8,14,.55);display:none;align-items:flex-end;justify-content:center;z-index:1000}
+.sheet.open{display:flex}
+.panel{background:var(--bg);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px 28px}
+@media(min-width:700px){.sheet{align-items:center}.panel{border-radius:22px}}
+.panel h2{font-size:26px;margin-bottom:6px}
+.panel .sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.f{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.f label,.lbl{font-size:13px;color:var(--mute);font-weight:500}
+.f input,.f select{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg .chip{flex:1}
+.err{color:var(--err);font-size:14px;min-height:20px;margin:4px 0}
+.okmsg{color:var(--ok);font-size:15px}
+.actions{display:flex;gap:10px;margin-top:6px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--amb)}
+
+/* map pins */
+.pinwrap{background:none;border:0}
+.pin{display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);position:absolute;left:0;top:0;cursor:pointer}
+.pin .lab{background:var(--card);color:var(--ink);border:2px solid var(--amb);border-radius:16px;padding:3px 10px;font:600 13px Inter,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.pin.live .lab{background:var(--amb);color:#15131C}
+.pin .stem{width:2px;height:8px;background:var(--amb)}
+.pin .dot{width:14px;height:14px;border-radius:50%;background:var(--amb);border:3px solid var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.pin.off .dot{width:10px;height:10px;background:var(--mute)}
+.pin.sel .dot{outline:3px solid var(--ink)}
+.pin.live .dot{animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,184,61,.7)}100%{box-shadow:0 0 0 16px rgba(245,184,61,0)}}
+.me{width:16px;height:16px;border-radius:50%;background:#2E90FA;border:3px solid #fff;box-shadow:0 0 0 6px rgba(46,144,250,.25);transform:translate(-50%,-50%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}
+:root[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
+.leaflet-container{background:var(--card);font:inherit}
